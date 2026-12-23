@@ -125,8 +125,12 @@ CLI archives, and aggregate artifact validation recorded in
 Use `cargo run --locked -p kasb-cli --bin kasb -- --help` for the direct Rust
 CLI. After `bun run build:node`, `node packages/node/dist/cli.js --help`
 exercises the npm launcher path when the matching native package is installed.
-Live KASB checks are opt-in through `bun run test:live` because upstream
-behavior can drift.
+Run `bun run test:live` to check the public KASB service. The separate
+[live workflow](.github/workflows/live.yml) runs daily at 08:17 Korea time
+and on manual dispatch. It compares selected K-IFRS, auditing and internal
+control paragraphs with section results and checks a paragraph range.
+It rechecks suspected mismatches once and reports availability failures
+separately in GitHub Actions. These checks do not gate pull requests.
 
 The npm runtime floor is Node.js 20.18.1 and the validated Rust minimum is
 1.88. Node packages are assembled and tested as CI candidate artifacts; the

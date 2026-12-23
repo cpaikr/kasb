@@ -19,6 +19,14 @@ test("routine workflows use Linux x64 and releases permit tag-triggered target b
   assert.deepEqual(schedulingFailures(workflows), []);
 });
 
+test("live KASB checks run separately from push and pull request validation", () => {
+  const live = workflows["live.yml"];
+  assert.deepEqual(Object.keys(live.on).sort(), ["schedule", "workflow_dispatch"]);
+  assert.deepEqual(live.permissions, { contents: "read" });
+  assert.ok(live.jobs.live.steps.some(({ run }) => run === "bun run test:live"));
+  assert.doesNotMatch(JSON.stringify(workflows["ci.yml"]), /test:live|LIVE_KASB_TESTS/u);
+});
+
 for (const runner of ["ubuntu-24.04-arm", "blacksmith-6vcpu-macos-15", "blacksmith-2vcpu-windows-2025", "blacksmith-8vcpu-ubuntu-2404"]) {
   test(`rejects an added automatic ${runner} job`, () => {
     const changed = structuredClone(workflows);
