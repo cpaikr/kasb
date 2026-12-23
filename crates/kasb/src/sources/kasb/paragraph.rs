@@ -7,6 +7,7 @@ use crate::capabilities::get_paragraph::{
 };
 use crate::capabilities::validation::is_url_dot_segment;
 use crate::http::{CancellationToken, HttpTransport};
+use crate::text::trim_ecmascript_whitespace;
 use crate::{KasbError, KasbFailure, KasbFailureCode};
 
 use super::decode::{
@@ -15,7 +16,7 @@ use super::decode::{
 use super::normalize::normalize_kasb_plain_text;
 use super::structure::{SectionEnrichment, section_enrichment};
 use super::transport::fetch_json;
-use super::urls::{KASB_API_BASE_URL, paragraph_content_url};
+use super::urls::{KASB_API_BASE_URL, bookmark_paragraph_url, paragraph_content_url};
 
 const METADATA_WARNING: &str =
     "Could not fully verify parent standard/section metadata for the paragraph.";
@@ -130,7 +131,30 @@ pub(crate) async fn fetch_exact_paragraph<T: HttpTransport>(
         .into());
     }
 
-    let paragraph = normalize_paragraph(&paragraphs[0], &source_url)?;
+    let row = &paragraphs[0];
+    let (paragraph, source_url) = if is_sequence_row(row, request.para_num()) {
+        // This read-only endpoint supplies the complete row, including the
+        // parent section needed by range boundaries. Never splice two rows.
+        let url = bookmark_paragraph_url(request.std_num(), request.para_num());
+        let payload = fetch_json(transport, &url, cancellation).await?;
+        let rows = required_array(
+            payload.get("bookmarkParagraphs"),
+            &url,
+            "bookmarkParagraphs",
+        )?;
+        let [complete] = rows.as_slice() else {
+            return Err(source_changed(&url, "Expected one complete bookmark paragraph.").into());
+        };
+        let paragraph = normalize_paragraph(complete, &url)?;
+        if trim_ecmascript_whitespace(&paragraph.para_content).is_empty()
+            || paragraph.full_content.is_empty()
+        {
+            return Err(source_changed(&url, "Bookmark paragraph content is empty.").into());
+        }
+        (paragraph, url)
+    } else {
+        (normalize_paragraph(row, &source_url)?, source_url)
+    };
     // `uniqueKey` is an opaque source key: KASB appends a numeric suffix to
     // some paragraphs (`1118-132-133`), so identity rests on `stdNum` and
     // `paraNum` alone.
@@ -149,6 +173,21 @@ pub(crate) async fn fetch_exact_paragraph<T: HttpTransport>(
         .into());
     }
     Ok((paragraph, source_url))
+}
+
+// Only the observed sequence variant qualifies. A damaged complete row
+// (even one with null identifiers) must still fail the ordinary decoder.
+fn is_sequence_row(row: &Value, para_num: &str) -> bool {
+    row.get("paraNum").and_then(to_string_value).as_deref() == Some(para_num)
+        && row["paraContent"]
+            .as_str()
+            .is_some_and(|html| !trim_ecmascript_whitespace(html).is_empty())
+        && ["autoSeq", "bigSeq", "midSeq"]
+            .iter()
+            .all(|key| row[*key].is_number())
+        && ["stdNum", "uniqueKey", "documentId", "fullContent"]
+            .iter()
+            .all(|key| row.get(*key).is_none())
 }
 
 fn normalize_paragraph(value: &Value, source_url: &str) -> Result<Paragraph, KasbError> {

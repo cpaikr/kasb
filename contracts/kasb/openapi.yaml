@@ -159,6 +159,24 @@ paths:
         default:
           $ref: '#/components/responses/TransportFailure'
 
+  /paragraphs/bookmarks/{stdNum}/{paraNum}:
+    get:
+      operationId: getBookmarkParagraphSource
+      summary: Read the complete paragraph for a sequence-only content response
+      tags: [Standards]
+      parameters:
+        - $ref: '#/components/parameters/StdNum'
+        - $ref: '#/components/parameters/ParaNum'
+      responses:
+        2XX:
+          description: Exact paragraph envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookmarkParagraphEnvelope'
+        default:
+          $ref: '#/components/responses/TransportFailure'
+
   /qnas/v2:
     get:
       operationId: searchQnaSource
@@ -357,6 +375,34 @@ components:
         status: { $ref: '#/components/schemas/Status' }
         paraContents:
           type: array
+          maxItems: 1
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/ParagraphRow'
+              - $ref: '#/components/schemas/SequenceParagraphRow'
+      additionalProperties: true
+    SequenceParagraphRow:
+      type: object
+      required: [paraNum, paraContent, autoSeq, bigSeq, midSeq]
+      properties:
+        paraNum: { $ref: '#/components/schemas/IdentifierScalar' }
+        paraContent: { type: string, pattern: '\S' }
+        autoSeq: { type: number }
+        bigSeq: { type: number }
+        midSeq: { type: number }
+        uniqueKey: false
+        stdNum: false
+        documentId: false
+        fullContent: false
+      additionalProperties: true
+    BookmarkParagraphEnvelope:
+      type: object
+      required: [bookmarkParagraphs]
+      properties:
+        status: { $ref: '#/components/schemas/Status' }
+        bookmarkParagraphs:
+          type: array
+          minItems: 1
           maxItems: 1
           items: { $ref: '#/components/schemas/ParagraphRow' }
       additionalProperties: true

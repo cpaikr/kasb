@@ -46,6 +46,7 @@ const expectedPaths = [
   "/standard-indexes/{stdNum}/searchWord",
   "/paragraphs/{stdNum}/{indexDocumentId}",
   "/paragraphs/content/{stdNum}/{paraNum}",
+  "/paragraphs/bookmarks/{stdNum}/{paraNum}",
   "/qnas/v2",
   "/qnas/v2/{docNumber}",
 ];
@@ -226,6 +227,7 @@ for (const relativePath of [
   for (const path of [
     "/standard-indexes/{stdNum}/searchWord",
     "/paragraphs/content/{stdNum}/{paraNum}",
+    "/paragraphs/bookmarks/{stdNum}/{paraNum}",
   ]) {
     check(!text.includes(path), `${relativePath} must link OpenAPI instead of restating wire template ${path}`);
   }

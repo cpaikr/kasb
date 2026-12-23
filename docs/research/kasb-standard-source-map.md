@@ -135,7 +135,7 @@ Observed endpoints:
 - `GET /api/paragraphs/content/{stdNum}/{paraNum}`
   Direct paragraph lookup by stable paragraph number.
 - `GET /api/paragraphs/bookmarks/{stdNum}/{paraNum}`
-  Bookmark-related paragraph lookup.
+  Read-only lookup returning complete rows in `bookmarkParagraphs`.
 
 v1 public section retrieval should use `indexDocumentId`. v1 public paragraph retrieval should use `stdNum + paraNum`.
 
@@ -197,7 +197,7 @@ Observed response shapes:
 - `/api/paragraphs/{stdNum}/{indexDocumentId}`
   Returns `status`, `clauses`, `mainTitle`, `mainTitleLevel`, and `mainTitleSort`.
 - `/api/paragraphs/content/{stdNum}/{paraNum}`
-  Returns `paraContents[]` with both `paraContent` HTML and `fullContent` plain text.
+  Returns `paraContents[]` with either a complete row or HTML and sequence fields.
 - `/api/search/standard-indexes/{indexDocumentId}/paragraphs`
   Returns `highlightedUniqueKey[]` and `highlightedParagraphWord`.
 
@@ -232,6 +232,18 @@ Observed:
   Returned `200 OK` and `totalCount: 1043`.
 - `GET /api/paragraphs/content/1116/23`
   Returned paragraph `23` with `uniqueKey: "1116-23"` and `documentId: "bdbwhT"`.
+- Issue #45, checked 2026-12-23. The content endpoint returned `paraNum`,
+  `paraContent` and ordering fields including `autoSeq`, `bigSeq` and `midSeq`
+  for 210/1, 540/1, 540/13, 540/14, 1100/7, 1100/8, 1100/A8, 3002/5 and 3002/6.
+  All nine omitted `stdNum`, `uniqueKey`, `documentId` and `fullContent`.
+  The same requests for 1001/10, 1001/11 and 1116/23 returned complete rows.
+  These observations do not establish when the variant appeared or whether
+  every paragraph within a standard uses the same shape.
+- The public bookmark GET supplied one complete matching record for each of
+  those nine short rows. For 1100/7, 3002/5 and 540/13 the key, parent id,
+  HTML and text matched the section clauses from refs `7~102`, `5~37` and
+  `13~15` respectively. The short row's HTML can differ in whitespace and
+  markup from the complete record.
 - `GET /api/paragraphs/content/1116/한2.1`
   Returned one paragraph with `uniqueKey: "1116-한2.1"` and `documentId: "fgc8eT"`.
 - `GET /api/paragraphs/content/1116/B3`
@@ -259,7 +271,7 @@ Observed:
 Observed implication:
 
 - `stdNum + paraNum` behaves as an exact paragraph reference across numeric, Korean-prefixed, appendix, and basis-for-conclusions paragraph forms in tested cases
-- direct paragraph lookup also returns the parent retrieval `documentId`, so callers do not need to supply a section id to fetch one exact paragraph
+- the complete paragraph row supplies the parent retrieval `documentId`, so callers do not need to supply a section id
 
 ## Rust Adapter Validation Evidence
 

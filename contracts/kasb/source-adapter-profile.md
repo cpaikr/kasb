@@ -40,7 +40,7 @@ semantics remain in
   follow-up URL. Search rows follow the partial-data policy; exact or
   identity-bearing responses fail as `source_changed`. No dot-segment value may
   reach path encoding or URL assembly.
-- A paragraph response must match the requested `stdNum` and `paraNum`. Its
+- A complete paragraph row must match the requested `stdNum` and `paraNum`. Its
   `uniqueKey` is required but opaque: it is usually `{stdNum}-{paraNum}`, and
   KASB appends a numeric suffix for some paragraphs (`1118-132-133`).
 - Every base-structure row that supplies both a source `documentId` and
@@ -57,9 +57,13 @@ semantics remain in
 
 ## Cardinality and partial data
 
-- Exact paragraph lookup with zero rows is `not_found`, one valid matching row
-  is success, and multiple rows or a malformed required field is
-  `source_changed`.
+- An empty initial paragraph array is `not_found`. Multiple rows or a
+  malformed required field are `source_changed`. Only a single
+  `SequenceParagraphRow` matching the requested paragraph number allows
+  one follow-up GET via `getBookmarkParagraphSource` for the same input.
+  Require exactly one matching complete row with nonblank HTML and nonempty
+  normalized text. Take all fields and the source URL from that lookup.
+  Never treat the sequence numbers as identifiers or combine partial rows.
 - A null or absent `facilityQna` detail member is `not_found`. When the member
   is present and non-null, missing behavior-driving row fields are
   `source_changed`; required exact-detail fields are never synthesized from

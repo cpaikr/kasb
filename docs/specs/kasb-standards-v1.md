@@ -298,10 +298,14 @@ Implementation notes:
 
 Implementation notes:
 
-- Use the OpenAPI `getParagraphSource` operation.
-- Normalize the direct paragraph response into a single exact result or a typed `not_found` failure.
+- Start with `getParagraphSource`. An empty result is `not_found`. For the
+  [observed sequence variant](../research/kasb-standard-source-map.md#example-evidence),
+  resolve the complete record through the read-only bookmark lookup as specified
+  by the [adapter profile](../../contracts/kasb/source-adapter-profile.md#cardinality-and-partial-data).
+  Both `references.paragraphUrl` and `metadata.source.endpoint` identify the
+  response that supplied the complete paragraph.
 - Treat more than one returned paragraph row as `source_changed`; an exact lookup must not silently choose one row.
-- Treat missing `documentId`, `fullContent`, or other required paragraph fields as `source_changed`; do not synthesize them from optional fields.
+- Missing `documentId`, `fullContent`, or other required fields on a complete row are `source_changed`. Never synthesize them from optional fields.
 - Direct paragraph lookup should not require the caller to know the section id.
 - Reject paragraph ranges such as `22~30` as `invalid_input` and direct callers to `get-section --ref`; `get-paragraph-range` covers ranges that span indexed sections.
 - Record routine `paraContent` HTML preservation in `metadata.content`, not as a warning.
@@ -323,7 +327,7 @@ Implementation notes:
 
 Implementation notes:
 
-- Order comes from the source, never from parsing paragraph numbers. Each boundary's exact `getParagraphSource` lookup names its parent section; `getStandardIndexesSource` orders the sections from the `from` parent through the `to` parent; each is fetched with `getSectionSource`.
+- Order comes from the source, never from parsing paragraph numbers. Resolve each boundary's parent section as in `get-paragraph`. Use `getStandardIndexesSource` to order the sections from the `from` parent through the `to` parent and fetch each with `getSectionSource`.
 - Slice the concatenated clauses from the first `from` paragraph through the first following `to` paragraph, and stop fetching once both are present. Ancestor sections repeat their children's paragraphs ([observed](../research/kasb-standard-source-map.md#example-evidence)), so keep each `paraNum` once and each title once per section.
 - When the structure index dropped rows it could not normalize, a section inside the range may be missing: return `source_metadata_incomplete` and `partial` completeness.
 - Both boundaries must share a paragraph namespace: the non-digit prefix before the first digit (body, `B`, `BC`, `IE`, ...). A leading `한` marks a Korean-added body paragraph and does not start a namespace. A mismatch is `invalid_input` on `to` before any request.

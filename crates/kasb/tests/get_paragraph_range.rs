@@ -426,3 +426,26 @@ async fn omitted_section_rows_mark_the_range_partial() {
         json!("partial")
     );
 }
+
+#[tokio::test]
+async fn sequence_boundary_uses_the_complete_rows_parent_in_source_order() {
+    let mut routes = issue_routes();
+    routes.push((
+        paragraph_url("BC345"),
+        json!({"paraContents":[{
+            "paraNum":"BC345", "paraContent":"html", "autoSeq":1, "bigSeq":2, "midSeq":3
+        }]}),
+    ));
+    routes.push((
+        format!("{BASE}/paragraphs/bookmarks/1102/BC345"),
+        json!({"bookmarkParagraphs":[paragraph_row("BC345","first")["paraContents"][0]]}),
+    ));
+    let result = run(
+        &RouteTransport::new(routes),
+        json!({"stdNum":"1102","from":"BC345","to":"BC346"}),
+    )
+    .await
+    .unwrap();
+    assert_eq!(para_nums(&result), ["BC345", "BC346"]);
+    assert_eq!(result.references.index_document_ids, ["first", "second"]);
+}

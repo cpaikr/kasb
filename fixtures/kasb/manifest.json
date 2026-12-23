@@ -89,6 +89,54 @@
       "requestUrl": "https://db.kasb.or.kr/api/qnas/v2/SSI-35629",
       "capturedAt": "2026-05-21",
       "sha256": "650000fbc8c09188e1fca5b5cd0c48beb329fcc9b64b36fc272a16b4b6a39390"
+    },
+    {
+      "fixture": "fixtures/kasb/paragraph-content-1100-7.json",
+      "operationId": "getParagraphSource",
+      "method": "GET",
+      "requestUrl": "https://db.kasb.or.kr/api/paragraphs/content/1100/7",
+      "capturedAt": "2026-12-23",
+      "sha256": "34614b46c9b0e273561fb4a1a381941c9ffd7c49111d21913dcfd5f9158cfdc5"
+    },
+    {
+      "fixture": "fixtures/kasb/paragraph-bookmarks-1100-7.json",
+      "operationId": "getBookmarkParagraphSource",
+      "method": "GET",
+      "requestUrl": "https://db.kasb.or.kr/api/paragraphs/bookmarks/1100/7",
+      "capturedAt": "2026-12-23",
+      "sha256": "63edd0368237533c49fc5285700423321dc384c6188bb13752dda419c5c719ac"
+    },
+    {
+      "fixture": "fixtures/kasb/paragraph-content-3002-5.json",
+      "operationId": "getParagraphSource",
+      "method": "GET",
+      "requestUrl": "https://db.kasb.or.kr/api/paragraphs/content/3002/5",
+      "capturedAt": "2026-12-23",
+      "sha256": "067fc7aeb4f4ff12cea7ed74a6f7e4e55218147b92c9539d85bea9d75f85a03d"
+    },
+    {
+      "fixture": "fixtures/kasb/paragraph-bookmarks-3002-5.json",
+      "operationId": "getBookmarkParagraphSource",
+      "method": "GET",
+      "requestUrl": "https://db.kasb.or.kr/api/paragraphs/bookmarks/3002/5",
+      "capturedAt": "2026-12-23",
+      "sha256": "fdc90a878dd2a1a8cdb66d71a9c4b4eeee037a5920f588f1b6e0ba7236845bc9"
+    },
+    {
+      "fixture": "fixtures/kasb/paragraph-content-540-13.json",
+      "operationId": "getParagraphSource",
+      "method": "GET",
+      "requestUrl": "https://db.kasb.or.kr/api/paragraphs/content/540/13",
+      "capturedAt": "2026-12-23",
+      "sha256": "6345232c739fe4d7b18428bb879023b0492b8850a28714533286a8eef0836cbb"
+    },
+    {
+      "fixture": "fixtures/kasb/paragraph-bookmarks-540-13.json",
+      "operationId": "getBookmarkParagraphSource",
+      "method": "GET",
+      "requestUrl": "https://db.kasb.or.kr/api/paragraphs/bookmarks/540/13",
+      "capturedAt": "2026-12-23",
+      "sha256": "a4197c6c4be243b52ff473caa24fe8d58c2be60b13dea366b718d5476cf5af88"
     }
   ]
 }

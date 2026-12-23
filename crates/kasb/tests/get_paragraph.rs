@@ -625,3 +625,144 @@ async fn cancel_pending(
         .expect("request task should not panic");
     assert!(matches!(result, Err(KasbError::Cancelled)));
 }
+
+#[tokio::test]
+async fn sequence_rows_resolve_to_complete_source_paragraphs() {
+    for (std_num, para_num, parent, text) in [
+        ("1100", "7", "773055", "감사기준서 210"),
+        ("3002", "5", "e6471e", "내부통제제도는"),
+        ("540", "13", "99c30d", "감사인은 감사기준서"),
+    ] {
+        let base = "https://db.kasb.or.kr/api";
+        let content = format!("{base}/paragraphs/content/{std_num}/{para_num}");
+        let bookmark = format!("{base}/paragraphs/bookmarks/{std_num}/{para_num}");
+        let structure = format!("{base}/standard-indexes/{std_num}");
+        let key = format!("{std_num}-{para_num}");
+        let transport = FixtureTransport::new([
+            (
+                content.clone(),
+                fixture_response(&format!("fixtures/kasb/paragraph-content-{key}.json")),
+            ),
+            (
+                bookmark.clone(),
+                fixture_response(&format!("fixtures/kasb/paragraph-bookmarks-{key}.json")),
+            ),
+            (
+                structure.clone(),
+                json_response(
+                    200,
+                    json!({"standardIndexes": [{
+                        "stdNum":std_num,"documentId":parent,"level":2,"title":"section"
+                    }]}),
+                ),
+            ),
+        ]);
+        let client = KasbClient::from_parts(transport.clone(), FixedClock::new(FIXED_TIME));
+        let result = execute(&client, json!({"stdNum":std_num,"paraNum":para_num}))
+            .await
+            .unwrap();
+        let paragraph = result.result.paragraph;
+        assert_eq!(paragraph.std_num, std_num);
+        assert_eq!(paragraph.para_num, para_num);
+        assert_eq!(paragraph.unique_key, key);
+        assert_eq!(paragraph.index_document_id, parent);
+        assert!(paragraph.full_content.starts_with(text));
+        assert_eq!(paragraph.section_title.as_deref(), Some("section"));
+        assert_eq!(result.references.paragraph_url, bookmark);
+        assert_eq!(result.metadata.source.endpoint, bookmark);
+        assert_eq!(transport.calls(), [content, bookmark, structure]);
+    }
+}
+
+fn sequence_row() -> Value {
+    json!({"paraNum":"23","paraContent":"<p>text</p>","autoSeq":1,"bigSeq":2,"midSeq":3})
+}
+
+#[tokio::test]
+async fn damaged_or_mismatched_sequence_rows_do_not_trigger_a_second_lookup() {
+    for (field, value) in [
+        ("stdNum", json!(999)),
+        ("uniqueKey", Value::Null),
+        ("documentId", json!("doc")),
+        ("fullContent", json!("text")),
+        ("autoSeq", Value::Null),
+        ("paraNum", json!("24")),
+        ("paraContent", json!(" ")),
+        ("paraContent", json!("\u{feff}")),
+    ] {
+        let mut row = sequence_row();
+        row[field] = value;
+        let transport = FixtureTransport::new([(
+            paragraph_url("23"),
+            json_response(200, json!({"paraContents":[row]})),
+        )]);
+        let client = KasbClient::from_parts(transport.clone(), FixedClock::new(FIXED_TIME));
+        let error = failure(
+            execute(&client, json!({"stdNum":"1116","paraNum":"23"}))
+                .await
+                .unwrap_err(),
+        );
+        assert_eq!(error.code, KasbFailureCode::SourceChanged);
+        assert_eq!(transport.calls(), [paragraph_url("23")]);
+    }
+}
+
+const BOOKMARK: &str = "https://db.kasb.or.kr/api/paragraphs/bookmarks/1116/23";
+
+fn sequence_transport(outcome: Outcome) -> FixtureTransport {
+    FixtureTransport::new([
+        (
+            paragraph_url("23"),
+            json_response(200, json!({"paraContents":[sequence_row()]})),
+        ),
+        (BOOKMARK.to_owned(), outcome),
+    ])
+}
+
+#[tokio::test]
+async fn bookmark_requires_one_complete_matching_row() {
+    let valid = json!({"stdNum":1116,"paraNum":"23","uniqueKey":"opaque","documentId":"doc","paraContent":"html","fullContent":"text"});
+    let mut cases = vec![json!([]), json!([valid, valid]), json!([sequence_row()])];
+    for (field, value) in [
+        ("stdNum", json!(540)),
+        ("paraNum", json!("24")),
+        ("documentId", json!("..")),
+        ("uniqueKey", Value::Null),
+        ("fullContent", Value::Null),
+        ("fullContent", json!("  ")),
+        ("paraContent", json!("")),
+    ] {
+        let mut row = valid.clone();
+        row[field] = value;
+        cases.push(json!([row]));
+    }
+    for rows in cases {
+        let transport = sequence_transport(json_response(200, json!({"bookmarkParagraphs":rows})));
+        let client = KasbClient::from_parts(transport.clone(), FixedClock::new(FIXED_TIME));
+        let error = failure(
+            execute(&client, json!({"stdNum":"1116","paraNum":"23"}))
+                .await
+                .unwrap_err(),
+        );
+        assert_eq!(error.code, KasbFailureCode::SourceChanged);
+        assert_eq!(error.source_url.as_deref(), Some(BOOKMARK));
+        assert_eq!(transport.calls().len(), 2);
+    }
+}
+
+#[tokio::test]
+async fn bookmark_preserves_cancellation_and_transport_failures() {
+    let transport = sequence_transport(Outcome::Pending);
+    let client = KasbClient::from_parts(transport.clone(), FixedClock::new(FIXED_TIME));
+    cancel_pending(client, &transport, 2).await;
+    let transport = sequence_transport(json_response(429, json!({})));
+    let client = KasbClient::from_parts(transport, FixedClock::new(FIXED_TIME));
+    let error = failure(
+        execute(&client, json!({"stdNum":"1116","paraNum":"23"}))
+            .await
+            .unwrap_err(),
+    );
+    assert_eq!(error.code, KasbFailureCode::RateLimited);
+    assert!(error.retryable);
+    assert_eq!(error.source_url.as_deref(), Some(BOOKMARK));
+}

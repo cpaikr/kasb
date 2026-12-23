@@ -45,6 +45,14 @@ pub(crate) fn paragraph_content_url(std_num: &str, para_num: &str) -> String {
     )
 }
 
+pub(crate) fn bookmark_paragraph_url(std_num: &str, para_num: &str) -> String {
+    format!(
+        "{KASB_API_BASE_URL}/paragraphs/bookmarks/{}/{}",
+        encode_path_segment(std_num),
+        encode_path_segment(para_num)
+    )
+}
+
 pub(crate) fn standard_indexes_url(std_num: &str) -> String {
     format!(
         "{KASB_API_BASE_URL}/standard-indexes/{}",
