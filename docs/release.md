@@ -4,10 +4,20 @@ Standalone Rust CLI releases are available through immutable GitHub Releases
 from the public canonical repository `cpaikr/kasb`. The first Rust/Node product
 release is [v0.3.3](https://github.com/cpaikr/kasb/releases/tag/v0.3.3).
 [The completed first-release task](../tasks/perform-first-rust-node-release.md)
-records its publication and validation evidence. The current release is
-[v0.5.1](https://github.com/cpaikr/kasb/releases/tag/v0.5.1), which adds the
-`get-paragraph-range` operation, accepts suffixed paragraph `uniqueKey` values,
-and serializes standalone upgrades per installation while reclaiming abandoned
+records its publication and validation evidence. See the
+[latest stable release](https://github.com/cpaikr/kasb/releases/latest) for current downloads.
+
+[v0.5.2](https://github.com/cpaikr/kasb/releases/tag/v0.5.2) fixed paragraph
+and range retrieval for auditing and internal control standards
+([#45](https://github.com/cpaikr/kasb/issues/45)). The
+[release workflow](https://github.com/cpaikr/kasb/actions/runs/51293402728)
+published the immutable assets from [PR #46](https://github.com/cpaikr/kasb/pull/46)
+at `fbba952` after all four targets passed. The downloaded checksums matched,
+and the macOS ARM64 binary retrieved 1100/7, 3002/5, 540/13 and range 540/13-15.
+
+[v0.5.1](https://github.com/cpaikr/kasb/releases/tag/v0.5.1) added the
+`get-paragraph-range` operation, accepted suffixed paragraph `uniqueKey` values,
+and serialized standalone upgrades per installation while reclaiming abandoned
 staged files. It was prepared through a pull request, tagged at the reviewed
 commit with `bun run release:tag -- <sha>`, and published as an immutable release after
 all four targets, clean consumers, and sealed installer/upgrade candidates
