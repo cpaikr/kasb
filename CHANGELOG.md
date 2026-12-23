@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.2](https://github.com/cpaikr/kasb/compare/v0.5.1...v0.5.2) (2026-12-23)
+
+### Bug Fixes
+
+* retrieve auditing and internal control paragraphs and ranges ([7153901](https://github.com/cpaikr/kasb/commit/7153901c1232fd66e039f83074ca1559857a63a8)), closes [#45](https://github.com/cpaikr/kasb/issues/45)
+
 ## [0.5.1](https://github.com/cpaikr/kasb/compare/v0.5.0...v0.5.1) (2026-11-04)
 
 ### Features
