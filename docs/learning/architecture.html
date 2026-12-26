@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en" data-snapshot="53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Follow a synthetic paragraph range from Rust, Node and the command line to ordered clauses, exact references and warnings.">
+<title>How can 9 through 11 include four paragraphs? · kasb architecture</title>
+<style>
+:root{
+  color-scheme: light;
+  --paper:#fbfaf7; --surface:#fff; --ink:#302737; --muted:#64576a; --line:#dfd7da;
+  --leaf:#73405e; --dark:#5c2f4f; --wash:#f5e7ee; --blue:#00605c; --water:#e0f3ed;
+  --amber:#88440e; --grain:#fbedd8; --radius:12px;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:100%; font-variant-numeric:tabular-nums; color:var(--ink);
+  background:var(--paper); scroll-padding-top:2rem;
+}
+*{box-sizing:border-box}
+body,figure,h1,h2,h3,p,dl,dd,ol,ul{margin:0}
+html,body{min-width:0}
+body{line-height:1.64;font-size:1.095rem;overflow-wrap:anywhere}
+a{color:var(--leaf);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{color:var(--ink);text-decoration-thickness:2px}
+strong,b{font-weight:680}
+input,button,code,kbd,samp,pre,output,summary,th,td,svg,text{font:inherit;color:inherit}
+code,kbd,samp{font-weight:580;font-size:.94em}
+code{color:#623354}
+button,summary,input[type=range]{cursor:pointer}
+:focus-visible{outline:3px solid #135497;outline-offset:4px}
+[hidden]{display:none!important}
+.skip{position:absolute;top:-10rem;left:1rem;background:white;padding:1rem;z-index:10}
+.skip:focus{top:1rem}
+.frame{width:min(calc(100% - 5rem),67rem);margin-inline:auto}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1.34rem;border-bottom:1px solid var(--line);font-size:.9rem;color:var(--muted)}
+.brand{display:flex;align-items:center;gap:.65rem;font-size:1.1rem;letter-spacing:-.02em;color:var(--ink);text-decoration:none;font-weight:730}
+.brand svg{flex-shrink:0}
+.mast time{font-weight:560;white-space:nowrap}
+.layout{display:grid;grid-template-columns:13rem minmax(0,47.5rem);gap:clamp(2.1rem,5vw,5rem);justify-content:space-between;align-items:start}
+.rail{position:sticky;top:2rem;padding-top:3.35rem;font-size:.89rem;line-height:1.38}
+.overline,.index,.tag,.eyebrow{font-size:.74rem;letter-spacing:.105em;text-transform:uppercase;font-weight:710;line-height:1.35}
+.overline,.eyebrow{color:var(--leaf)}
+.rail ol{list-style:none;padding:0;margin:1rem 0 1.4rem}
+.rail a{display:grid;grid-template-columns:1.55rem 1fr;gap:.18rem;text-decoration:none;align-items:baseline;color:var(--muted);padding:.58rem .3rem .58rem .72rem;border-left:2px solid var(--line)}
+.rail .num{font-size:.77rem;font-weight:600}
+.rail a:hover,.rail a[aria-current]{background:var(--wash);border-color:var(--leaf);color:var(--dark);font-weight:650}
+.rail p{font-size:.8rem;line-height:1.55;color:var(--muted);max-width:21ch}
+main{min-width:0}
+.opening{padding-top:3.25rem}
+h1,h2,h3{line-height:1.12;letter-spacing:-.034em;text-wrap:balance}
+h1{font-size:clamp(2.4rem,4.7vw,3.8rem);font-weight:735;line-height:1.065;margin:.78rem 0 1.2rem}
+h2{font-size:clamp(1.85rem,3.1vw,2.45rem);font-weight:710;margin:.66rem 0 1.12rem}
+h3{font-size:1.34rem;font-weight:680;letter-spacing:-.018em;line-height:1.3;margin:1.9rem 0 .65rem}
+.lead{font-size:clamp(1.14rem,1.65vw,1.31rem);line-height:1.56;letter-spacing:-.012em}
+main p,main li{max-width:68ch;text-wrap:pretty}
+main p+p{margin-top:1rem}
+.meta{margin:1.2rem 0 1.85rem;font-size:.82rem;line-height:1.6;color:var(--muted)}
+.meta span{display:block}
+.meta a{font-weight:550}
+section{padding-block:3.4rem .1rem;margin-top:3.4rem;border-top:1px solid var(--line);scroll-margin-top:.5rem}
+figure{margin:1.7rem 0}
+.figbody{border:1px solid #d6c8ce;border-radius:var(--radius);background:var(--surface);overflow:clip;font-size:.965rem;line-height:1.48}
+figcaption{margin-top:.78rem;font-size:.89rem;color:var(--muted);line-height:1.55}
+figcaption b{color:var(--ink);margin-right:.42rem}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.7rem;padding:.93rem 1.16rem;border-bottom:1px solid var(--line);background:#f7f3f5}
+.actions{display:flex;flex-wrap:wrap;gap:.36rem}
+.actions button{border:1px solid #beadb5;background:white;border-radius:6px;padding:.52rem .73rem;min-height:2.5rem;color:var(--muted);font-size:.86rem;line-height:1.2;font-weight:620}
+.actions button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:white;text-decoration:underline;text-underline-offset:.23em}
+.actions button:hover{box-shadow:0 0 0 1px var(--leaf)}
+.example .bar{background:var(--dark);color:white;border:none}
+.example .bar .actions button{background:transparent;border-color:#dbb3cf;color:white}
+.example .bar .actions button[aria-pressed=true]{background:var(--surface);color:var(--dark);border-color:var(--surface)}
+.example .bar .actions button:hover{box-shadow:0 0 0 1px white}
+.example button:focus-visible{outline-color:#f8c06d}
+.example .bar strong{display:block;font-size:.98rem}
+.example .bar small{color:#f8dbed;font-size:.78rem}
+table{border-spacing:0;width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:.94rem}
+th{font-weight:650}
+td,th{vertical-align:top;padding:.68rem .7rem;border-bottom:1px solid var(--line)}
+thead th{font-size:.81rem;color:var(--muted);font-weight:610}
+tbody tr:last-child>*{border-bottom:0}
+.labnote{padding:1rem 1.3rem;color:var(--muted);font-size:.93rem}
+.labnote b{color:var(--ink)}
+details{margin:1.25rem 0;border-radius:8px;background:#f4eef1;font-size:.93rem;line-height:1.55}
+summary{padding:.85rem 1rem;color:var(--dark);font-weight:640}
+summary::marker{color:var(--leaf)}
+details>ul{padding:0 1.25rem 1rem 2.12rem}
+details li+li{margin-top:.55rem}
+details a{font-weight:640}
+details p{padding:0 1.05rem 1rem}
+details p+p{margin-top:0}
+details.challenge{font-size:1.02rem;background:#faf1df;border-left:3px solid #a96119}
+.challenge summary{color:#713d10}
+.ending{padding:2.5rem 0 2.8rem;margin-top:3rem;border-top:1px solid var(--line)}
+.ending p{font-size:.95rem;color:var(--muted);margin-bottom:1rem}
+.ending a{font-size:.94rem}
+@media(max-width:63rem){
+ .frame{width:min(100% - 3rem,47.5rem)}
+ .layout{display:flex;flex-direction:column;gap:0}
+ .rail{padding-top:1.45rem;position:static;width:100%}
+ .rail ol{display:flex;gap:.28rem 1.1rem;flex-wrap:wrap;margin:.55rem 0 0}
+ .rail li{margin:0}
+ .rail a{border:0;display:flex;gap:.4rem;padding:.26rem 0;align-items:baseline;text-decoration:underline;text-underline-offset:.23em}
+ .rail a[aria-current]{background:transparent;font-weight:inherit}
+ .rail p{display:none}
+ main{width:100%}
+ .opening{padding-top:2.05rem}
+ h1{font-size:clamp(2.25rem,6.5vw,3.6rem)}
+}
+@media(max-width:39rem){
+ .frame{width:calc(100% - 2rem)}
+ .mast{font-size:.76rem;padding-block:.95rem}
+ .brand{font-size:1rem;gap:.42rem}
+ .rail{padding-top:1.15rem;font-size:.8rem}
+ .rail .overline,.rail .num{display:none}
+ .rail ol{gap:.16rem .87rem;margin:0}
+ .rail a{padding:.23rem 0}
+ .opening{padding-top:1.6rem}
+ body{font-size:1.035rem}
+ .lead{font-size:1.12rem}
+ section{margin-top:2.25rem;padding-top:2.3rem}
+ h1{font-size:clamp(2.15rem,8vw,2.75rem)}
+ h2{font-size:1.74rem}
+ .bar{padding:.85rem .95rem}
+ .actions{gap:.38rem}
+ .actions button{padding:.58rem .55rem;min-height:2.65rem;font-size:.84rem}
+ .example .bar strong,.example .bar small{display:block}
+ .labnote,.result{padding:.86rem .95rem;font-size:.9rem}
+}
+.trail{display:flex;align-items:stretch;flex-wrap:wrap;gap:.55rem;padding:1rem 1.2rem}
+.trail div{padding:.85rem .7rem;border:1px solid #dabbca;flex:1;min-width:5rem;text-align:center;border-radius:7px;color:var(--dark);background:var(--wash)}
+.trail .headline{background:white;border:1px dashed var(--muted);color:var(--muted)}
+.trail .inserted{background:var(--water);border-color:#90bfb6;color:var(--blue)}
+.trail b{display:block;font-size:1.5rem;line-height:1.18}
+.trail span{display:block;margin-top:.46rem;font-size:.83rem}
+.request{padding:.95rem 1.1rem 0;font-weight:580;color:var(--dark)}
+.entry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.platform{padding:1.12rem}
+.entry>div{background:var(--wash);padding:.8rem .84rem .6rem;border-radius:8px 8px 0 0;border-bottom:2px solid var(--leaf)}
+.entry strong,.entry small{display:block}
+.entry strong{color:var(--dark);font-size:1rem}
+.entry p{margin-top:.45rem}
+.entry small{color:var(--dark);margin-top:.65rem;font-weight:630;font-size:.85rem}
+.core{display:grid;grid-template-columns:31% 1fr;align-items:center;gap:1.12rem;border-radius:7px;border:1px solid #90bfb6;background:var(--water);padding:.95rem 1rem;margin-top:.8rem}
+.core strong{color:var(--blue);font-size:1.05rem}
+.core small{display:block;font-size:.82rem}
+.readout{margin-top:.85rem;border:1px dashed var(--muted);border-radius:7px;padding:.82rem .95rem}
+.readout b{font-size:.95rem}
+.platform p,.readout{font-size:.91rem}
+.sections{display:grid;grid-template-columns:7.5rem 1fr;align-items:center;gap:.83rem;border-bottom:1px solid var(--line);padding:.84rem 1.16rem}
+.sections strong,.sections small{display:block}
+.sections small{font-size:.82rem;color:var(--muted)}
+.tokens{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.tokens>span{padding:.35rem .64rem;border:1px solid #d4b9c8;border-radius:6px;min-width:2.4rem;text-align:center;font-weight:650;color:var(--dark);background:var(--wash)}
+.tokens .title{border-style:dashed;background:white;font-weight:560}
+.tokens .omit{background:white;border:1px solid var(--line);text-decoration:line-through;color:var(--muted);font-weight:470}
+.tokens .added{background:var(--water);border-color:#90bfb6;color:var(--blue)}
+.tokens .issue{background:var(--grain);color:var(--amber);border-color:#d8ab75}
+.tokens .off{background:transparent;border:none;color:var(--muted);padding-inline:0;font-size:.88rem;font-weight:490}
+.reads{padding:.9rem 1.16rem 1rem;background:#f7f3f5}
+.reads strong{display:block;color:var(--dark);margin-bottom:.25rem}
+.reads p{font-size:.94rem}
+.status th,.status td,.sort th,.sort td{padding:.72rem .92rem}
+.status tr>*:first-child{width:39%}
+.status tr>*:nth-child(2){width:13%;text-align:center}
+.sort tr>*:first-child{width:25%}
+.sort tr>*:last-child{width:30%}
+.sort tbody tr:first-child{background:var(--water)}
+.labnote{border-top:1px solid var(--line)}
+@media(max-width:39rem){
+ .trail{gap:.3rem;padding:.76rem}
+ .trail div{min-width:2rem;padding:.62rem .2rem}
+ .trail div:nth-child(2),.trail div:nth-child(3){flex:1.6}
+ .trail b{font-size:1rem}
+ .trail span{font-size:.74rem}
+ .request{padding:.86rem .78rem 0;font-size:.88rem}
+ .request span{display:inline-block}
+ .entry,.core{grid-template-columns:1fr;gap:.48rem}
+ .entry>div{border:0;border-radius:6px}
+ .entry p,.entry small{margin-top:.26rem}
+ .platform{padding:.77rem}
+ .core{padding:.73rem .83rem}
+ .sections{grid-template-columns:1fr;gap:.45rem;padding:.76rem .9rem}
+ .sections strong,.sections small{display:inline}
+ .sections small{margin-left:.6rem}
+ .tokens{gap:.39rem}
+ .tokens>span{padding:.29rem .48rem;min-width:2.04rem;font-size:.89rem}
+ .reads{padding:.8rem .9rem}
+ .status th,.status td,.sort th,.sort td{font-size:.82rem;padding:.59rem .38rem}
+ .status tr>*:nth-child(2){width:16%;padding-inline:.05rem}
+ .status tr>*:first-child{width:34%}
+ .sort tr>*:first-child{width:27%}
+ .sort tr>*:last-child{width:31%}
+}
+@media(max-width:22rem){
+ .trail div{flex:0 0 calc((100% - .6rem)/3)!important}
+ .trail div:nth-child(n+4){flex:1!important}
+}
+@media print{
+ :root{background:white;color:black}
+ .rail,.actions,.skip,.ending>a,.hint{display:none!important}
+ .layout,.frame{display:block;width:100%}
+ body{font-size:11pt}
+ h1{font-size:26pt}
+ h2{font-size:19pt}
+ section{margin-top:1.25rem;padding-top:1rem}
+ .opening{padding-top:1rem}
+ h1,h2,h3,summary{break-after:avoid}
+ figure,details{break-inside:avoid}
+ .figbody{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#read">Skip to the lesson</a>
+<header class="mast frame">
+  <a class="brand" href="#top">
+    <svg viewBox="0 0 32 32" width="29" height="29" fill="none" aria-hidden="true">
+      <rect width="32" height="32" rx="6" fill="#5c2f4f"/>
+      <path d="M7 8h13v10l-3.5-2-3.5 2V8M7 14h3M7 20h3M7 25h17" stroke="#f7e9f2" stroke-width="1.8"/>
+      <path d="M24 8v12" stroke="#a0ebd3" stroke-width="2"/>
+    </svg>
+    kasb
+  </a>
+  <span>Architecture &nbsp; / &nbsp; <time datetime="2026-12-23">23 Dec 2026</time></span>
+</header>
+<div class="layout frame">
+  <nav class="rail" aria-label="Chapters">
+    <div class="overline">In this lesson</div>
+    <ol>
+      <li><a href="#read"><span class="num">00</span>A range of labels</a></li>
+      <li><a href="#client"><span class="num">01</span>One Rust client</a></li>
+      <li><a href="#range"><span class="num">02</span>Source order</a></li>
+      <li><a href="#limits"><span class="num">03</span>Gaps and failures</a></li>
+      <li><a href="#search"><span class="num">04</span>Search costs</a></li>
+    </ol>
+    <p>Read offline. The source notes link to the pinned code and tests on GitHub.</p>
+  </nav>
+  <main id="read">
+    <header class="opening">
+      <div class="eyebrow">Inside the standards reader</div>
+      <h1>How can 9&nbsp;through&nbsp;11 include four paragraphs?</h1>
+      <p class="lead">Ask kasb for a range in a Korean accounting standard. Between paragraphs 9 and 10, the document may contain a local addition labeled <span lang="ko">한9.1</span>. A loop that counts from 9 to 11 would miss it.</p>
+      <div class="meta">
+        <span>This snapshot covers the Rust and Node interfaces, paragraph ranges and search. Later changes are outside the lesson.</span>
+        <a href="https://github.com/cpaikr/kasb/commit/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84">53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84</a>
+      </div>
+    </header>
+    <figure>
+      <div class="figbody">
+        <div class="bar"><b>get-paragraph-range</b><span>Invented standard 900042</span></div>
+        <div class="request"><span>stdNum = "900042"</span> &nbsp; <span>from = "9"</span> &nbsp; <span>to = "11"</span></div>
+        <div class="trail" role="list" aria-label="Clauses returned in order">
+          <div role="listitem"><b>9</b><span>Start</span></div>
+          <div role="listitem" class="headline"><b>Later</b><span>Heading</span></div>
+          <div role="listitem" class="inserted"><b lang="ko">한9.1</b><span>Addition</span></div>
+          <div role="listitem"><b>10</b><span>Body</span></div>
+          <div role="listitem"><b>11</b><span>End</span></div>
+        </div>
+      </div>
+      <figcaption><b>1 / Five clauses, four paragraphs.</b> “Later” is the heading of a new section. The reader preserves both headings and paragraphs between the endpoints.</figcaption>
+    </figure>
+    <p>The public SDK treats paragraph numbers as labels. It finds both labels in the order supplied by the source. The examples here use invented responses and work offline.</p>
+
+    <section id="client">
+      <div class="index">01 / The entry points</div>
+      <h2>Where does a request become a lookup?</h2>
+      <p>kasb provides read-only access to standard searches, indexes, sections, individual paragraphs, ranges, Q&amp;A searches and individual Q&amp;A documents. All seven operations share one Rust implementation.</p>
+      <figure>
+        <div class="figbody platform">
+          <div class="entry">
+            <div><strong>Rust caller</strong><p>Build a typed <code>GetParagraphRangeRequest</code>.</p><small>↓ Request value</small></div>
+            <div><strong>Rust CLI</strong><p><code>clap</code> reads flags. It maps <code style="white-space:nowrap">--std-num</code> to <code>stdNum</code>.</p><small>↓ JSON input</small></div>
+            <div><strong>Node SDK</strong><p><code>getParagraphRange()</code> calls the async Node-API addon.</p><small>↓ JSON and cancellation</small></div>
+          </div>
+          <div class="core">
+            <div><strong>KasbClient</strong><small>Public Rust SDK</small></div>
+            <p>Validates input, resolves endpoints, orders sections and builds a result with references. The client holds a clock and a transport.</p>
+          </div>
+          <div class="readout"><b>HTTP GET ↓ &nbsp; JSON ↑</b> &nbsp; In normal use the Tokio runtime drives <code>wreq</code> requests to the KASB API. In tests, a transport can return stored responses keyed by the requested URL.</div>
+        </div>
+        <figcaption><b>2 / Each process runs its own SDK.</b> Calling the npm command starts the packaged Rust CLI as a child process. The first SDK call loads the native addon into Node itself.</figcaption>
+      </figure>
+      <p>The Node toolset can list and validate inputs locally. The Rust SDK owns the source rules in either language. A change to how KASB encodes a paragraph belongs in the Rust decoder. A change to <code>--output summary</code> belongs in the Rust CLI.</p>
+      <details>
+        <summary>Source notes · Dispatch and process boundaries</summary>
+        <ul>
+          <li><a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/Cargo.toml#L1-L20">The workspace</a> and <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/Cargo.toml#L14-L31">SDK dependencies</a> establish the stack. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/client.rs#L55-L68">KasbClient</a> can accept <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/conformance.rs#L102-L138">a fixture transport</a>. Its <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/client.rs#L205-L232">range methods</a> accept typed and JSON requests.</li>
+          <li><a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/args.rs#L562-L575">CLI input mapping</a> feeds <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/lib.rs#L178-L201">the seven dispatch paths</a>. The <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/packages/node/src/cli.js#L6-L45">npm launcher</a> uses <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/packages/node/src/target.js#L50-L78">version-matched artifacts</a>.</li>
+          <li><a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/packages/node/src/native.js#L17-L55">The JavaScript functions</a> bridge to <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-node/src/lib.rs#L220-L253">asynchronous cancellation</a> and <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-node/src/lib.rs#L333-L369">native dispatch</a>. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/packages/node/src/native.js#L97-L111">The loader</a> caches the addon. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/packages/node/src/toolset.ts#L808-L862">Toolset validation</a> can run separately.</li>
+        </ul>
+      </details>
+    </section>
+    <section id="range">
+      <div class="index">02 / Source order</div>
+      <h2>Can a parent section finish the job?</h2>
+      <p>Two exact lookups return <code>documentId</code> values. Paragraph 9 belongs to <strong>intro</strong> and 11 belongs to <strong>detail</strong>. The third read supplies a <code>StructureSnapshot</code>. Its ordered vector of sections contains <code>[root, intro, group, detail]</code>. Counting from zero, the SDK finds the two IDs at positions 1 and 3. It considers both endpoints and the parent section between them.</p>
+      <figure class="example">
+        <div class="figbody">
+          <div class="bar">
+            <div><strong>Where does 11 appear?</strong><small>Three candidate sections</small></div>
+            <div class="actions" role="group" aria-label="Section responses" hidden>
+              <button type="button" aria-pressed="true" data-case="early">In parent</button>
+              <button type="button" aria-pressed="false" data-case="split">Child only</button>
+              <button type="button" aria-pressed="false" data-case="partial">Damaged row</button>
+              <button type="button" aria-pressed="false" data-case="absent">Missing 11</button>
+            </div>
+          </div>
+          <div class="sections">
+            <div><strong>intro</strong><small>Read 4</small></div>
+            <div class="tokens"><span class="omit">Start</span><span class="omit">8</span><span>9</span></div>
+          </div>
+          <div class="sections">
+            <div><strong>group</strong><small>Read 5 · parent</small></div>
+            <div class="tokens"><span class="title">Later</span><span class="added" lang="ko">한9.1</span><span>10</span><span class="issue" id="bad" hidden>Empty row</span><span id="parent-end">11</span></div>
+          </div>
+          <div class="sections">
+            <div><strong>detail</strong><small id="child-label">Skipped · child</small></div>
+            <div class="tokens" id="child"><span class="off">Both endpoints already found</span></div>
+          </div>
+          <div class="reads" role="status" aria-atomic="true">
+            <strong id="count">5 reads · Complete</strong>
+            <p id="response">9, Later, 한9.1, 10, 11</p>
+            <p id="why">The parent already includes 11. The returned section IDs are intro and group.</p>
+          </div>
+        </div>
+        <figcaption><b>3 / Stop at the first complete span.</b> Struck items fall outside the slice or repeat an earlier paragraph. Dashed borders mark retained headings. <span class="hint" hidden>Choose “Child only” to follow the second copy of 10.</span></figcaption>
+      </figure>
+      <p>After appending each section’s clauses, <code>range_bounds</code> looks for the first paragraph 9 and the first 11 at or after it. If only the child contains 11, a sixth read adds the heading “Detail”, then 10, 11 and 12. The inclusive slice ends at 11.</p>
+      <p>The SDK scans the growing list again after each fetch. Once it has both endpoints, two hash sets filter the slice in one pass. The first occurrence of <code>paraNum = "10"</code> wins. A heading uses the pair <code>(indexDocumentId, title)</code>, so identical headings in different sections can survive. The vector preserves order while the sets answer membership questions.</p>
+      <h3>Which text should a caller read?</h3>
+      <p>Paragraph 10 supplies only the HTML fragment <code>&lt;p&gt;Ink &amp;amp; paper&lt;/p&gt;</code> for its content. The adapter keeps it in <code>paraContent</code> and derives <strong>Ink &amp; paper</strong> in <code>fullContent</code>. Summary mode keeps the plain text and drops the fragment. The <code>references.indexDocumentIds</code> list still records the sections actually fetched.</p>
+      <details>
+        <summary>Source notes · IDs, slicing and text</summary>
+        <ul>
+          <li><a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/paragraph.rs#L103-L175">Exact lookup</a> checks both identifiers. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/paragraph.rs#L193-L224">Normalization</a> turns <code>documentId</code> into the section ID. The <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/structure.rs#L46-L84">snapshot reader</a> preserves source order.</li>
+          <li><a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/paragraph_range.rs#L42-L80">Boundary lookup</a> selects the candidate slice. Follow <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/paragraph_range.rs#L82-L112">the fetch loop</a>, <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/paragraph_range.rs#L185-L202">endpoint matching</a> and <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/paragraph_range.rs#L229-L243">both sets</a>. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/tests/get_paragraph_range.rs#L213-L244">The ancestor test</a> checks the shorter fetch list.</li>
+          <li><a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/operations.rs#L688-L728">Clause normalization</a> uses <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/normalize.rs#L63-L73">plain-text cleanup</a>. Compare <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/paragraph_range.rs#L131-L170">the SDK response</a> with <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/render.rs#L168-L195">summary selection</a> and <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/render.rs#L269-L288">the CLI field list</a>.</li>
+        </ul>
+      </details>
+    </section>
+    <section id="limits">
+      <div class="index">03 / Gaps and failures</div>
+      <h2>When is a partial result useful?</h2>
+      <p>Add an empty object to the parent’s rows. The adapter omits that row, reports <code>partial_clause_normalization</code> in <code>warnings</code> and sets <code>metadata.completeness</code> to <code>partial</code>. Both boundaries still exist. If every fetched section lacks 11, the SDK cannot establish where to stop.</p>
+      <figure>
+        <div class="figbody status">
+          <table aria-label="Outcomes with complete endpoint rows unless otherwise stated">
+            <thead><tr><th scope="col">Input or source change</th><th scope="col">Reads</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">9 to BC11</th><td>0</td><td><code>invalid_input</code><br>Different label families</td></tr>
+              <tr><th scope="row">11 lookup returns no rows</th><td>2</td><td><code>not_found</code><br>No end paragraph</td></tr>
+              <tr><th scope="row">11 to 9</th><td>3</td><td><code>invalid_input</code><br>End section precedes start</td></tr>
+              <tr><th scope="row">9 to 8 inside intro</th><td>4</td><td><code>invalid_input</code><br>Only the clauses reveal the reversal</td></tr>
+              <tr><th scope="row">Lookup finds 11 but no section contains it</th><td>6</td><td><code>source_changed</code><br>Source responses disagree</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption><b>4 / The first decisive check.</b> The CLI exits 1 for these failures and 0 for a partial success. The read counts belong to the illustrated responses. Some endpoint shapes need an extra lookup.</figcaption>
+      </figure>
+      <details class="challenge">
+        <summary>How many reads does a range from 9 to 9 need here?</summary>
+        <p>Three. The boundaries share one exact lookup. The structure supplies the position of intro. Reading intro supplies the clause. Both ends of the inclusive slice land on the same paragraph.</p>
+      </details>
+      <p>Each additional read has a cost. By default, processes sharing a state directory take an exclusive file lock, wait at least 500 ms and hold the lock through a successful response body. A 16-byte record stores a cooldown and timestamp across restarts. A damaged record stops the request. The assembled clauses live in memory.</p>
+      <p>Although the SDK can stop early, it rejects a span of <strong>more than 20 indexed sections</strong> before fetching any of their content. Even a parent that could have supplied every paragraph cannot rescue a 21-section span.</p>
+      <details>
+        <summary>Source notes · Failure timing and pacing</summary>
+        <ul>
+          <li><a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/capabilities/get_paragraph_range.rs#L20-L42">The request constructor</a> uses <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/capabilities/get_paragraph_range.rs#L72-L94">label families</a>, ignoring a leading <span lang="ko">한</span> for that check. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/tests/get_paragraph_range.rs#L301-L361">Reversal, cap and validation tests</a> distinguish when the source is needed.</li>
+          <li><a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/paragraph_range.rs#L114-L130">Partial warnings</a> accompany a result. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/paragraph_range.rs#L204-L227">A missing endpoint</a> fails instead. Compare <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/tests/get_paragraph_range.rs#L364-L402">inconsistent replies</a> and <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/tests/get_paragraph_range.rs#L403-L428">an omitted row</a>. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/render.rs#L14-L27">Process status</a> accompanies <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/render.rs#L138-L143">a typed failure</a>.</li>
+          <li><a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/http/pacing.rs#L21-L37">The interval and record size</a>, <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/http/pacing.rs#L259-L288">the exclusive lock</a> and <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/http/pacing.rs#L305-L339">the stored record</a> control <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/http/persona.rs#L262-L285">network sends</a>. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/http/pacing.rs#L500-L506">The damage test</a> writes three invalid bytes.</li>
+        </ul>
+      </details>
+    </section>
+    <section id="search">
+      <div class="index">04 / Another request</div>
+      <h2>Can a sort option save a read?</h2>
+      <p>Search for <strong>paper</strong> with <code>--limit 1</code>. The source returns two standard numbers and their match counts. The bundled title table knows neither fictional ID. Finding a title therefore costs one structure lookup per standard.</p>
+      <figure>
+        <div class="figbody sort">
+          <div class="bar"><b>Search candidates</b><span>900042 · 8 matches</span><span>900043 · 2 matches</span></div>
+          <table aria-label="Sort options compared with a one-result limit">
+            <thead><tr><th scope="col">Sort</th><th scope="col">Order of work</th><th scope="col">Winner</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">relevance</th><td>Look up both titles, rank, then keep one.</td><td><b>Paper</b><br>900043<br>3 reads</td></tr>
+              <tr><th scope="row">match-count</th><td>Rank by count, keep one, then look up its title.</td><td><b>Sample book</b><br>900042<br>2 reads</td></tr>
+            </tbody>
+          </table>
+          <div class="labnote"><b>Both results warn about truncation.</b> Only one of two standards fits the requested limit.</div>
+        </div>
+        <figcaption><b>5 / A limit controls the result size.</b> Relevance puts an exact title match ahead of the larger count. Ranking by count can discard the runner-up before its title is known.</figcaption>
+      </figure>
+      <p>The title table ships inside the Rust code. A separate CLI cache stores release information for optional version advisories. A managed standalone upgrade checks its own installation receipt and contacts GitHub Releases. None of those files stores the assembled paragraph range.</p>
+      <details>
+        <summary>Source notes · Ranking, state and verification</summary>
+        <ul>
+          <li><a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/operations.rs#L92-L139">Sort and limit order</a> determines when <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/operations.rs#L757-L798">title lookup</a> runs. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/standard_titles.rs#L13-L28">The bundled map</a> distinguishes an unknown standard from one known to have no title. See <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/src/sources/kasb/operations.rs#L801-L839">the relevance tie-breakers</a>.</li>
+          <li><a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/lib.rs#L141-L166">Successful CLI output</a> can carry <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/version_check.rs#L241-L260">cached version information</a>. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/upgrade.rs#L92-L118">Managed upgrades</a> use <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/upgrade.rs#L337-L369">a separate receipt</a>.</li>
+          <li>The examples use <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-cli/src/main.rs#L6-L25">a fixture-enabled CLI</a> and <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb-node/src/lib.rs#L415-L453">the Node fixture transport</a> with invented replies. <a href="https://github.com/cpaikr/kasb/blob/53c7d2d0cffc02b0259c4d78110f76d3fd8a1b84/crates/kasb/tests/get_paragraph_range.rs#L35-L59">Repository tests</a> also record requests without calling KASB.</li>
+        </ul>
+      </details>
+    </section>
+    <footer class="ending">
+      <p>For a citation, keep the standard number, the exact paragraph labels and the returned references. Check completeness before assuming every intervening row survived.</p>
+      <a href="#top">Back to the range ↑</a>
+    </footer>
+  </main>
+</div>
+<script>
+(() => {
+  'use strict';
+  const all = selector => Array.from(document.querySelectorAll(selector));
+  const id = key => document.getElementById(key);
+  const states = {
+    early: ['5 reads · Complete', '9, Later, 한9.1, 10, 11', 'The parent already includes 11. The returned section IDs are intro and group.'],
+    split: ['6 reads · Complete', '9, Later, 한9.1, 10, Detail, 11', 'The child supplies 11. Its copy of 10 drops out. The returned IDs are intro, group and detail.'],
+    partial: ['5 reads · Partial', '9, Later, 한9.1, 10, 11', 'The parent includes both an empty row and 11. The reader skips the empty row and reports partial_clause_normalization.'],
+    absent: ['6 reads · Failure', 'source_changed', 'The exact lookup named detail, yet 11 never appears in the sections. There is no result to cite.']
+  };
+  function token(text, style) {
+    const el = document.createElement('span');
+    el.textContent = text;
+    el.className = style;
+    return el;
+  }
+  function showCase(name) {
+    const readChild = name === 'split' || name === 'absent';
+    all('[data-case]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.case === name)));
+    id('bad').hidden = name !== 'partial';
+    id('parent-end').hidden = readChild;
+    id('child-label').textContent = readChild ? 'Read 6 · child' : 'Skipped · child';
+    const items = readChild ? [token('Detail','title'),token('10',name === 'split' ? 'omit' : '')] : [token('Both endpoints already found','off')];
+    if(name === 'split') items.push(token('11',''));
+    if(readChild) items.push(token('12',name === 'split' ? 'omit' : ''));
+    id('child').replaceChildren(...items);
+    const [count,response,why] = states[name];
+    id('count').textContent = count;
+    id('response').textContent = response;
+    id('why').textContent = why;
+  }
+  all('[data-case]').forEach(el=>el.addEventListener('click', () => showCase(el.dataset.case)));
+  all('.actions,.hint').forEach(el=>el.hidden=false);
+  const nav = all('.rail a');
+  const targets = nav.map(link => id(link.hash.slice(1)));
+  let current;
+  function chapter() {
+    const bottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 3;
+    let active = 0;
+    targets.forEach((target, i) => {
+      if (target.getBoundingClientRect().top < innerHeight * 0.28) active = i;
+    });
+    if (bottom) active = targets.length - 1;
+    if (current === active) return;
+    current = active;
+    nav.forEach((link, i) => {
+      if (i === active) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll', chapter, {passive:true});
+  addEventListener('resize', chapter);
+  chapter();
+})();
+</script>
+</body>
+</html>
