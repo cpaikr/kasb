@@ -123,7 +123,8 @@ CLI archives, and aggregate artifact validation recorded in
 [the rewrite plan](plans/rust-node-rewrite.md).
 
 Use `cargo run --locked -p kasb-cli --bin kasb -- --help` for the direct Rust
-CLI. After `bun run build:node`, `node packages/node/dist/cli.js --help`
+CLI. Append `help <command>` in place of `--help` for one command.
+After `bun run build:node`, `node packages/node/dist/cli.js --help`
 exercises the npm launcher path when the matching native package is installed.
 Run `bun run test:live` to check the public KASB service. The separate
 [live workflow](.github/workflows/live.yml) runs daily at 08:17 Korea time
@@ -144,6 +145,27 @@ identity are derived from it and checked with `bun run release:check`.
 Standalone installation is available from immutable, checksummed GitHub Releases
 in `cpaikr/kasb` and carries an adjacent ownership receipt. See
 [release posture](docs/release.md) for current status.
+
+## Contributor guide
+
+Use the [roadmap](ROADMAP.md) for priority and the architecture, vision and
+migration documents linked above for current boundaries.
+
+| Before changing | Read |
+| --- | --- |
+| Provider behavior | [Source map](docs/research/kasb-standard-source-map.md) |
+| Public semantics | [Standards v1](docs/specs/kasb-standards-v1.md) |
+| Compatibility or distribution | [Rust and Node cutover](plans/rust-node-rewrite.md) |
+| Versions, installation, receipts or upgrades | [Release and upgrade contract](plans/release-contract-and-managed-upgrades.md) and [release runbook](docs/release.md) |
+
+Use `bun run test:installers` for deterministic installer tests.
+`bun run standard-titles:check` and `bun run standard-titles:write`
+contact KASB. Preserve default pacing or use a slower interval. Use
+`:write` only when refreshing the bundled titles.
+
+For an authorized release, `bun run release:prepare` prepares the release
+commit on a branch. Only after separate tag authorization and successful
+CI for the candidate, use `bun run release:tag -- <sha>`.
 
 ## License
 
